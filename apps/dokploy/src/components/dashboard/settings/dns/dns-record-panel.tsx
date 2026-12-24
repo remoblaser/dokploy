@@ -174,7 +174,8 @@ export const DnsRecordPanel = ({
 	const proxied = form.watch("proxied");
 	const canProxy =
 		provider?.providerType === "cloudflare" && PROXIABLE_TYPES.includes(type);
-	const supportsMultipleValues = provider?.providerType === "route53";
+	const supportsMultipleValues =
+		provider?.providerType === "route53" || provider?.providerType === "gandi";
 	const usesAutomaticTtl = canProxy && proxied;
 
 	const onSubmit = async (data: DnsRecordForm) => {

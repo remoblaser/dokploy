@@ -22,6 +22,7 @@ const providerLabels: Record<string, string> = {
 	porkbun: "Porkbun",
 	infomaniak: "Infomaniak",
 	ovh: "OVHcloud",
+	gandi: "Gandi",
 };
 
 export const ShowDnsProviders = () => {

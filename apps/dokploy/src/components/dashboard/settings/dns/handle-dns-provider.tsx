@@ -44,6 +44,7 @@ const providerLabels = {
 	porkbun: "Porkbun",
 	infomaniak: "Infomaniak",
 	ovh: "OVHcloud",
+	gandi: "Gandi",
 } as const;
 
 const ovhEndpointLabels = {
@@ -83,6 +84,8 @@ const providerHints: Record<ProviderType, ReactNode> = {
 			<code>/domain/zone/*</code>. The first right must be granted on its own.
 		</>
 	),
+	gandi:
+		"Personal access token from admin.gandi.net with “See and renew domain names” and “Manage domain name technical configurations”. Without an organization ID, only domains directly under your personal organization are listed.",
 };
 
 const DnsProviderSchema = z.object({
@@ -98,6 +101,7 @@ const DnsProviderSchema = z.object({
 		"porkbun",
 		"infomaniak",
 		"ovh",
+		"gandi",
 	]),
 	apiToken: z.string(),
 	accessKeyId: z.string(),
@@ -114,6 +118,7 @@ const DnsProviderSchema = z.object({
 	applicationSecret: z.string(),
 	consumerKey: z.string(),
 	zone: z.string(),
+	sharingId: z.string(),
 });
 
 type DnsProviderForm = z.infer<typeof DnsProviderSchema>;
@@ -131,6 +136,7 @@ const defaultValues: DnsProviderForm = {
 	applicationSecret: "",
 	consumerKey: "",
 	zone: "",
+	sharingId: "",
 };
 
 const buildConfig = (data: DnsProviderForm) => {
@@ -165,6 +171,12 @@ const buildConfig = (data: DnsProviderForm) => {
 				applicationSecret: data.applicationSecret,
 				consumerKey: data.consumerKey,
 				zone: data.zone.trim() || undefined,
+			};
+		case "gandi":
+			return {
+				providerType: "gandi" as const,
+				apiToken: data.apiToken,
+				sharingId: data.sharingId.trim() || undefined,
 			};
 	}
 };
@@ -237,6 +249,10 @@ export const HandleDnsProvider = ({ dnsProviderId }: Props) => {
 					consumerKey: provider.config.consumerKey,
 					zone: provider.config.zone ?? "",
 				}),
+				...(provider.config.providerType === "gandi" && {
+					apiToken: provider.config.apiToken,
+					sharingId: provider.config.sharingId ?? "",
+				}),
 			});
 		} else if (!dnsProviderId) {
 			form.reset(defaultValues);
@@ -293,7 +309,8 @@ export const HandleDnsProvider = ({ dnsProviderId }: Props) => {
 			| "secretApiKey"
 			| "applicationKey"
 			| "applicationSecret"
-			| "consumerKey",
+			| "consumerKey"
+			| "sharingId",
 		label: string,
 		secret?: boolean,
 	) => (
@@ -350,7 +367,7 @@ export const HandleDnsProvider = ({ dnsProviderId }: Props) => {
 						className="grid w-full gap-4"
 					>
 						{!dnsProviderId && (
-							<div className="grid grid-cols-3 gap-0.5 rounded-lg border border-border p-0.5 sm:grid-cols-5">
+							<div className="grid grid-cols-3 gap-0.5 rounded-lg border border-border p-0.5">
 								{(Object.keys(providerLabels) as ProviderType[]).map(
 									(value) => {
 										const ProviderIcon = dnsProviderIcons[value];
@@ -408,6 +425,12 @@ export const HandleDnsProvider = ({ dnsProviderId }: Props) => {
 								<>
 									{textField("apiKey", "API key")}
 									{textField("secretApiKey", "Secret API key", true)}
+								</>
+							)}
+							{providerType === "gandi" && (
+								<>
+									{textField("apiToken", "Personal access token", true)}
+									{textField("sharingId", "Organization ID (optional)")}
 								</>
 							)}
 							{providerType === "ovh" && (
