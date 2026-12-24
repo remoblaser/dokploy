@@ -10,6 +10,7 @@ export const dnsProviderType = pgEnum("DnsProviderType", [
 	"porkbun",
 	"infomaniak",
 	"ovh",
+	"gandi",
 ]);
 
 export const cloudflareDnsConfigSchema = z.object({
@@ -53,12 +54,19 @@ export const ovhDnsConfigSchema = z.object({
 	zone: z.string().trim().min(1).optional(),
 });
 
+export const gandiDnsConfigSchema = z.object({
+	providerType: z.literal("gandi"),
+	apiToken: z.string().trim().min(1),
+	sharingId: z.string().trim().min(1).optional(),
+});
+
 export const dnsProviderConfigSchema = z.discriminatedUnion("providerType", [
 	cloudflareDnsConfigSchema,
 	route53DnsConfigSchema,
 	porkbunDnsConfigSchema,
 	infomaniakDnsConfigSchema,
 	ovhDnsConfigSchema,
+	gandiDnsConfigSchema,
 ]);
 
 export type DnsProviderConfig = z.infer<typeof dnsProviderConfigSchema>;
